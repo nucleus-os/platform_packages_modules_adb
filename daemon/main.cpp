@@ -56,6 +56,7 @@
 #include "daemon/adbd_wifi.h"
 #include "daemon/jdwp_service.h"
 #include "daemon/mdns.h"
+#include "daemon/nucleus_security.h"
 #include "daemon/transport_daemon.h"
 #include "daemon/watchdog.h"
 
@@ -173,7 +174,7 @@ static void drop_privileges() {
         // minijail_enter() will abort if any priv-dropping step fails.
         minijail_enter(jail.get());
 
-        if (root_seclabel != nullptr) {
+        if (root_seclabel != nullptr && adbd_android_selinux_operational()) {
             if (selinux_android_setcon(root_seclabel) < 0) {
                 // If we failed to become root, don't try again to avoid a
                 // restart loop.

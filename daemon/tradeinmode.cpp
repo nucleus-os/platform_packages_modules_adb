@@ -30,6 +30,8 @@
 #include <com_android_tradeinmode_flags.h>
 #endif
 
+#include "daemon/nucleus_security.h"
+
 static bool in_tradeinmode = false;
 static constexpr char kTradeInModeProp[] = "persist.adb.tradeinmode";
 
@@ -54,7 +56,7 @@ bool should_enter_tradeinmode() {
 
 void enter_tradeinmode(const char* seclabel) {
 #if defined(__ANDROID__)
-    if (selinux_android_setcon(seclabel) < 0) {
+    if (adbd_android_selinux_operational() && selinux_android_setcon(seclabel) < 0) {
         PLOG(ERROR) << "Could not set SELinux context";
 
         // Flag TIM as failed so we don't enter a restart loop.
